@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>津港卡车之家</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "PingFang SC", -apple-system, "Helvetica Neue", sans-serif;
+      background: #F8F9FB;
+      color: #1D2129;
+      max-width: 375px;
+      margin: 0 auto;
+      position: relative;
+      min-height: 100vh;
+    }
+    .page { display: none; width: 100%; min-height: 100vh; background: #F8F9FB; }
+    .page.active { display: block; }
+
+    /* ===== 通用 ===== */
+    .card {
+      background: white; border-radius: 8px; padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      margin: 0 12px 10px;
+    }
+    .card-title { font-size: 15px; font-weight: 500; margin-bottom: 12px; }
+    .section { padding: 0 12px 10px; }
+
+    /* ===== 首页 ===== */
+    .top-gradient {
+      background: linear-gradient(180deg, #D2F3E4 0%, #F8F9FB 100%);
+      padding: 44px 12px 0;
+      position: relative;
+      overflow: hidden;
+      min-height: 200px;
+    }
+    .top-gradient::before {
+      content: ''; position: absolute;
+      width: 243px; height: 243px;
+      right: -60px; top: -100px;
+      background: rgba(122, 237, 218, 0.6);
+      filter: blur(50px);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .top-gradient::after {
+      content: ''; position: absolute;
+      width: 324px; height: 324px;
+      left: -96px; top: -160px;
+      background: #74C9FF;
+      filter: blur(50px);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .search-bar {
+      position: relative; z-index: 2;
+      background: white; border-radius: 20px;
+      padding: 8px 18px;
+      display: flex; align-items: center; gap: 8px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .search-bar .s-placeholder {
+      font-size: 14px; color: #C9CDD4; flex: 1;
+    }
+
+    /* Banner - 左文案+右视觉 */
+    .poc-banner {
+      position: relative; z-index: 2;
+      margin-top: 12px;
+      background: linear-gradient(135deg, #EEF0FC 0%, #F6F4FF 100%);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    }
+    .poc-banner:active { opacity: 0.85; }
+    .poc-banner .left { flex: 1; }
+    .poc-banner .b-tag {
+      display: inline-block; font-size: 10px; font-weight: 500;
+      color: white; background: #3C7EFF;
+      padding: 2px 8px; border-radius: 4px; margin-bottom: 6px;
+    }
+    .poc-banner h3 {
+      font-size: 17px; font-weight: 600; color: #1D2129;
+      line-height: 1.4; margin-bottom: 4px;
+    }
+    .poc-banner .b-sub {
+      font-size: 12px; color: #4E5969; margin-bottom: 8px;
+    }
+    .poc-banner .b-arrow {
+      display: inline-block; font-size: 12px; font-weight: 500;
+      color: #3C7EFF;
+    }
+    .poc-banner .b-visual {
+      font-size: 48px; opacity: 0.2; margin-left: 8px; flex-shrink: 0;
+    }
+
+    /* 金刚区 */
+    .grid-wrap { padding: 12px 12px 0; }
+    .grid {
+      background: white; border-radius: 8px;
+      padding: 16px 12px 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px 0;
+    }
+    .grid-item { text-align: center; padding: 8px 0; cursor: pointer; }
+    .grid-item .icon-wrap {
+      width: 40px; height: 40px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 4px; font-size: 20px;
+    }
+    .grid-item .label { font-size: 12px; color: #1D2129; line-height: 1.4; }
+    .icon-bg1, .icon-bg2 { background: linear-gradient(354.15deg, #0079FF -0.52%, #00CDFF 94.96%); }
+    .icon-bg3 { background: linear-gradient(180deg, #63E1E3 -7.14%, #08A9AB 100%); }
+    .icon-bg4 { background: linear-gradient(202.34deg, #FFDA69 5.6%, #FFB560 66.5%); }
+    .icon-bg5 { background: linear-gradient(180deg, #8DEBC9 0%, #4BD6A3 92.54%); }
+    .icon-bg6 { background: linear-gradient(180deg, #F14370 0%, #FF893D 100%); }
+    .icon-bg7 { background: linear-gradient(202.34deg, #FFD029 5.6%, #FF6B2D 66.5%, #FF5B95 91.73%); }
+    .icon-bg8 { background: linear-gradient(180deg, #F8D879 0%, #FF9000 100%); }
+
+    .content-wrap { padding: 8px 12px 80px; }
+
+    .notice-card {
+      background: white; border-radius: 8px; padding: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .notice-card .n-badge {
+      width: 16px; height: 16px; background: #E8F3FF;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 2px;
+    }
+    .notice-card .n-body { flex: 1; }
+    .notice-card .n-title { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+    .notice-card .n-text { font-size: 12px; color: #4E5969; line-height: 1.5; }
+
+    .service-cards { display: flex; gap: 7px; margin-top: 12px; }
+    .service-card {
+      flex: 1; background: white; border-radius: 8px; padding: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05); min-height: 80px;
+    }
+    .service-card h4 { font-size: 13px; font-weight: 500; margin-bottom: 4px; }
+    .service-card p { font-size: 11px; color: #86909C; }
+
+    .tab-bar {
+      position: fixed; bottom: 0; width: 100%; max-width: 375px;
+      background: white; display: flex; padding: 6px 0 12px;
+      border-top: 1px solid #E5E6EB; z-index: 100;
+    }
+    .tab-item { flex: 1; text-align: center; cursor: pointer; }
+    .tab-item .t-icon { font-size: 22px; display: block; margin-bottom: 2px; }
+    .tab-item .t-label { font-size: 10px; color: #86909C; }
+    .tab-item.active .t-label { color: #3C7EFF; }
+
+    /* ===== 详情页 ===== */
+    .page-header {
+      background: white; padding: 12px 16px;
+      display: flex; align-items: center; gap: 12px;
+      border-bottom: 1px solid #E5E6EB;
+    }
+    .page-header .back { font-size: 22px; cursor: pointer; color: #1D2129; line-height: 1; }
+    .page-header h2 { font-size: 17px; font-weight: 500; flex: 1; }
+
+    /* 主视觉 */
+    .hero {
+      margin: 12px; border-radius: 8px; overflow: hidden;
+      background: linear-gradient(135deg, #EEF0FC, #F6F4FF);
+      padding: 20px 16px;
+    }
+    .hero h2 { font-size: 20px; font-weight: 600; line-height: 1.35; margin-bottom: 6px; }
+    .hero .h-sub { font-size: 12px; color: #4E5969; margin-bottom: 14px; line-height: 1.5; }
+    .hero-actions { display: flex; gap: 10px; }
+    .hero-actions .btn-primary {
+      background: #3C7EFF; color: white; border: none;
+      padding: 8px 20px; border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .hero-actions .btn-secondary {
+      background: white; color: #3C7EFF; border: 1px solid #3C7EFF;
+      padding: 8px 20px; border-radius: 20px; font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .hero-actions button:active { opacity: 0.8; }
+
+    /* 服务亮点 4列 */
+    .features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .feat-item {
+      text-align: center; padding: 10px 4px;
+      background: #F7F8FC; border-radius: 8px;
+    }
+    .feat-item .fi-icon { font-size: 22px; margin-bottom: 4px; }
+    .feat-item h4 { font-size: 12px; font-weight: 500; margin-bottom: 2px; }
+    .feat-item p { font-size: 10px; color: #86909C; line-height: 1.4; }
+
+    /* 试运营说明 - 带背景色+醒目 */
+    .alert-box {
+      background: #FFF8E1; border-left: 4px solid #FF562C; border-radius: 4px;
+      padding: 14px;
+    }
+    .alert-box .al-title { font-weight: 600; font-size: 14px; margin-bottom: 8px; color: #D35400; }
+    .alert-box li {
+      font-size: 12px; color: #4E5969; padding: 3px 0 3px 14px;
+      list-style: none; position: relative; line-height: 1.6;
+    }
+    .alert-box li::before { content: "•"; position: absolute; left: 2px; color: #FF562C; }
+
+    /* 服务包表 */
+    .info-table { width: 100%; font-size: 13px; border-collapse: collapse; }
+    .info-table td { padding: 8px 0; border-bottom: 1px solid #F0F0F0; vertical-align: top; }
+    .info-table td:first-child { color: #86909C; width: 64px; white-space: nowrap; }
+    .info-table td:last-child { color: #1D2129; }
+    .info-table tr:last-child td { border-bottom: none; }
+    .rf-toggle { color: #3C7EFF; font-size: 12px; cursor: pointer; }
+    .rf-content { display: none; margin-top: 8px; padding: 10px; background: #FAFAFA; border-radius: 6px; font-size: 12px; color: #4E5969; line-height: 1.8; }
+    .rf-content.open { display: block; }
+    .rf-content b { color: #1D2129; }
+
+    /* 使用流程 4步 */
+    .steps { display: flex; gap: 0; padding: 4px 0; }
+    .step { flex: 1; text-align: center; position: relative; }
+    .step:not(:last-child)::after {
+      content: "›"; position: absolute; right: -2px; top: 6px;
+      font-size: 20px; color: #C9CDD4; font-weight: 700;
+    }
+    .step-num {
+      width: 28px; height: 28px; background: #E8F3FF; color: #3C7EFF;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 600; margin: 0 auto 4px;
+    }
+    .step h5 { font-size: 11px; font-weight: 500; margin-bottom: 2px; }
+    .step p { font-size: 9px; color: #C9CDD4; line-height: 1.3; }
+
+    /* 场站 */
+    .station-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 0; border-bottom: 1px solid #F0F0F0; font-size: 13px;
+    }
+    .station-row:last-child { border-bottom: none; }
+    .st-tag {
+      font-size: 11px; color: #3C7EFF; background: #E8F3FF;
+      padding: 3px 8px; border-radius: 10px;
+    }
+
+    /* 底部栏 */
+    .bottom-bar {
+      position: fixed; bottom: 0; width: 100%; max-width: 375px;
+      background: white; padding: 10px 12px 12px;
+      border-top: 1px solid #E5E6EB; z-index: 100;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .bottom-bar .b-price { flex: 1; }
+    .bottom-bar .b-price .amt { font-size: 20px; font-weight: 700; color: #3C7EFF; }
+    .bottom-bar .b-price .amt span { font-size: 13px; font-weight: 400; color: #86909C; }
+    .bottom-bar .b-price .hint { font-size: 11px; color: #C9CDD4; margin-top: 1px; }
+    .bottom-bar .b-btn {
+      background: #3C7EFF; color: white; border: none;
+      padding: 12px 20px; border-radius: 20px; font-size: 14px; font-weight: 500;
+      cursor: pointer; white-space: nowrap;
+    }
+    .bottom-bar .b-btn:active { opacity: 0.8; }
+
+    /* ===== 微店跳转说明页 ===== */
+    .tp-wrap { padding: 12px; }
+    .tp-card {
+      background: white; border-radius: 8px; padding: 32px 20px 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      text-align: center;
+    }
+    .tp-card .tp-icon { font-size: 48px; margin-bottom: 12px; }
+    .tp-card h3 { font-size: 18px; font-weight: 600; line-height: 1.4; margin-bottom: 10px; }
+    .tp-card .tp-desc { font-size: 13px; color: #4E5969; line-height: 1.6; margin-bottom: 24px; }
+    .tp-primary {
+      width: 100%; padding: 14px; border: none; border-radius: 20px;
+      background: #3C7EFF; color: white; font-size: 15px; font-weight: 500;
+      cursor: pointer; margin-bottom: 12px;
+    }
+    .tp-primary:active { opacity: 0.8; }
+    .tp-secondary {
+      display: block; text-align: center; font-size: 13px;
+      color: #86909C; cursor: pointer; padding: 8px;
+    }
+
+    /* ===== 弹窗 ===== */
+    .modal-overlay {
+      display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.45); z-index: 200;
+      align-items: flex-end; justify-content: center;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 375px; background: white;
+      border-radius: 16px 16px 0 0; padding: 20px 16px 30px;
+      animation: slideUp .3s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-handle {
+      width: 36px; height: 4px; background: #C9CDD4; border-radius: 2px;
+      margin: 0 auto 16px;
+    }
+    .modal-box h3 { font-size: 16px; font-weight: 500; margin-bottom: 14px; }
+    .modal-plan { display: flex; gap: 10px; margin-bottom: 16px; }
+    .modal-plan-item {
+      flex: 1; border: 1.5px solid #E5E6EB; border-radius: 8px;
+      padding: 12px; text-align: center; cursor: pointer;
+    }
+    .modal-plan-item.active { border-color: #3C7EFF; background: #F0F7FF; }
+    .modal-plan-item .m-amt { font-size: 18px; font-weight: 700; color: #3C7EFF; }
+    .modal-plan-item .m-desc { font-size: 11px; color: #86909C; margin-top: 4px; }
+    .modal-plan-item .m-badge {
+      font-size: 10px; color: white; background: #3C7EFF;
+      padding: 1px 6px; border-radius: 8px; margin-top: 4px; display: inline-block;
+    }
+    .modal-total {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 12px 0; border-top: 1px solid #E5E6EB; margin-bottom: 14px;
+    }
+    .modal-total .mt-lbl { font-size: 13px; }
+    .modal-total .mt-val { font-size: 22px; font-weight: 700; color: #3C7EFF; }
+    .modal-total .mt-val span { font-size: 13px; font-weight: 400; color: #86909C; }
+    .modal-confirm {
+      width: 100%; padding: 14px; border: none; border-radius: 20px;
+      background: #3C7EFF; color: white; font-size: 15px; font-weight: 500; cursor: pointer;
+    }
+
+    .toast {
+      position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      background: rgba(0,0,0,0.78); color: white; padding: 12px 20px;
+      border-radius: 8px; font-size: 13px; z-index: 999; display: none; text-align: center; max-width: 80vw;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+<!-- ======================== 首页 ======================== -->
+<div class="page active" id="page-home">
+  <div class="top-gradient">
+    <div class="search-bar">
+      <span class="s-placeholder">🔍 请输入要查询的内容</span>
+    </div>
+
+    <!-- POC充电活动Banner - 左文案+右视觉 -->
+    <div class="poc-banner" onclick="goTo('detail')">
+      <div class="left">
+        <div class="b-tag">新业务上线</div>
+        <h3>卡车之家新能源充电<br>优惠服务包上线啦！</h3>
+        <div class="b-sub">新能源司机专享优惠，先买先享</div>
+        <span class="b-arrow">了解详情 ></span>
+      </div>
+      <div class="b-visual">🚚</div>
+    </div>
+  </div>
+
+  <!-- 金刚区 -->
+  <div class="grid-wrap">
+    <div class="grid">
+      <div class="grid-item" onclick="goTo('detail')">
+        <div class="icon-wrap icon-bg7">⚡</div>
+        <div class="label">卡友补能</div>
+      </div>
+      <div class="grid-item"><div class="icon-wrap icon-bg1">🔍</div><div class="label">综合查询</div></div>
+      <div class="grid-item"><div class="icon-wrap icon-bg2">🏠</div><div class="label">司机之家</div></div>
+      <div class="grid-item"><div class="icon-wrap icon-bg3">📋</div><div class="label">进港预约</div></div>
+      <div class="grid-item"><div class="icon-wrap icon-bg4">🅿</div><div class="label">停车服务</div></div>
+      <div class="grid-item"><div class="icon-wrap icon-bg5">📦</div><div class="label">接单大厅</div></div>
+      <div class="grid-item"><div class="icon-wrap icon-bg6">💬</div><div class="label">卡友论坛</div></div>
+      <div class="grid-item"><div class="icon-wrap icon-bg8">🍜</div><div class="label">周边美食</div></div>
+    </div>
+  </div>
+
+  <div class="content-wrap">
+    <div class="notice-card">
+      <div class="n-badge"><svg viewBox="0 0 10 10"><rect x="1" y="1" width="8" height="8" rx="1" fill="#3C7EFF"/></svg></div>
+      <div class="n-body">
+        <div class="n-title">最新公告</div>
+        <div class="n-text">卡车之家现已开放综合查询、司机之家功能，也可通过下方卡片一键直达高速公路优惠查询服务！</div>
+      </div>
+    </div>
+
+    <div class="service-cards">
+      <div class="service-card" style="background:linear-gradient(135deg,#FFF5E8,#FFF0E0);">
+        <h4 style="color:#EB5503;">高速优惠状态</h4>
+        <p style="color:rgba(235,85,3,0.7);">状态持续更新</p>
+        <p style="color:#EB5503;margin-top:16px;">点击查询</p>
+      </div>
+      <div class="service-card" style="background:linear-gradient(135deg,#E8F5FF,#D4ECFF);">
+        <h4 style="color:#0C426D;">高速优惠金额</h4>
+        <p style="color:rgba(12,66,109,0.7);">天津路段优惠一键查询</p>
+        <span style="display:inline-block;font-size:10px;color:white;background:#3C7EFF;padding:2px 8px;border-radius:10px;margin-top:10px;">立即查询</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab-item active"><div class="t-icon">🏠</div><div class="t-label">首页</div></div>
+    <div class="tab-item"><div class="t-icon">📋</div><div class="t-label">订单</div></div>
+    <div class="tab-item"><div class="t-icon">💬</div><div class="t-label">社区</div></div>
+    <div class="tab-item"><div class="t-icon">👤</div><div class="t-label">我的</div></div>
+  </div>
+</div>
+
+<!-- ======================== 充电详情页 ======================== -->
+<div class="page" id="page-detail">
+  <div class="page-header">
+    <span class="back" onclick="goTo('home')">‹</span>
+    <h2>充电优惠</h2>
+    <span style="font-size:18px;color:#86909C;">⋯</span>
+  </div>
+
+  <!-- 1. 顶部主视觉区 -->
+  <div class="hero">
+    <h2>新能源货车充电优惠<br>服务包上线啦！</h2>
+    <div class="h-sub">为新能源货运司机提供更省钱、更明确的补能服务</div>
+    <div class="hero-actions">
+      <button class="btn-primary" onclick="goTo('transition')">立即购买</button>
+      <button class="btn-secondary" onclick="scrollToStations()">查看可用场站</button>
+    </div>
+  </div>
+
+  <!-- 2. 服务亮点区 - 4列 -->
+  <div class="card">
+    <div class="features">
+      <div class="feat-item"><div class="fi-icon">⚡</div><h4>充电更优惠</h4><p>服务包优惠购，降低补能成本</p></div>
+      <div class="feat-item"><div class="fi-icon">📍</div><h4>指定场站可用</h4><p>精选合作场站，适配新能源货车</p></div>
+      <div class="feat-item"><div class="fi-icon">✍️</div><h4>购买流程简单</h4><p>线上购买，填写信息即可使用</p></div>
+      <div class="feat-item"><div class="fi-icon">🚀</div><h4>正式版即将上线</h4><p>后续支持小程序内直接充电</p></div>
+    </div>
+  </div>
+
+  <!-- 3. 试运营说明区 -->
+  <div class="section">
+    <div class="alert-box">
+      <div class="al-title">⚠ 当前服务处于试运营阶段</div>
+      <li>您购买的是"充电服务包"，并非小程序内即时扫码充电订单</li>
+      <li>购买完成后，平台将在30分钟内审核后为您配置对应充电站的充电额度</li>
+      <li>配置成功后，您可前往指定合作场站进行充电使用</li>
+    </div>
+  </div>
+
+  <!-- 4. 服务包/优惠说明区 -->
+  <div class="card">
+    <div class="card-title">📋 服务包说明</div>
+    <table class="info-table">
+      <tr><td>优惠说明</td><td>服务包可享合作场站专属折扣，具体以活动规则为准</td></tr>
+      <tr><td>使用范围</td><td>仅限指定合作场站使用</td></tr>
+      <tr><td>有效期</td><td>购买后至2026年6月30日有效</td></tr>
+      <tr><td>发票说明</td><td>如有开票需求，可联系客服申请</td></tr>
+      <tr><td>退款说明</td><td>
+        <span class="rf-toggle" onclick="toggleRf()">▼ 展开查看详情</span>
+        <div class="rf-content" id="rfContent">
+          <b>A. 用户申请退款</b><br><br>
+          <b>1. 未消费情况下的退款</b><br>
+          有效期内，您未发生任何充电消费的，可申请无理由退款。退款申请经我们审核通过后，您实际支付的全部本金（不含优惠部分）将在7-15个工作日内原路退回。<br><br>
+          <b>2. 已部分消费情况下的退款</b><br>
+          您已使用部分额度的，可按以下公式申请按比例退款：<br>
+          退款金额 = 剩余余额 ×（您的实际支付金额 / 服务包初始面额）<br>
+          退款申请经我们审核通过后，可退金额将在7-15个工作日内原路退回。已消费的部分不享受优惠返还。<br><br>
+          <b>3. 退款后充电额度的处理</b><br>
+          您申请的退款经我们受理或者我们主动发起退款流程后的3个工作日内，充电服务包内的剩余额度将清零。
+        </div>
+      </td></tr>
+    </table>
+  </div>
+
+  <!-- 5. 使用流程说明区 -->
+  <div class="card">
+    <div class="card-title">📌 使用流程</div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h5>购买服务包</h5><p>在线前往微店购买<br>充电服务包</p></div>
+      <div class="step"><div class="step-num">2</div><h5>填写信息</h5><p>填写收货人、<br>手机号、车牌号</p></div>
+      <div class="step"><div class="step-num">3</div><h5>配置额度</h5><p>平台为您配置<br>合作场站充电额度</p></div>
+      <div class="step"><div class="step-num">4</div><h5>到站充电</h5><p>前往合作场站<br>使用场站小程序充电核销</p></div>
+    </div>
+  </div>
+
+  <!-- 合作场站 -->
+  <div class="card" id="stations-section">
+    <div class="card-title">📍 合作场站</div>
+    <div class="station-row"><span>天津港北充电站</span><span class="st-tag">已上线</span></div>
+    <div class="station-row"><span>天津港南充电站</span><span class="st-tag">已上线</span></div>
+    <div class="station-row"><span style="color:#3C7EFF;">更多场站陆续上线 →</span><span></span></div>
+  </div>
+
+  <div style="height:70px;"></div>
+
+  <!-- 6. 跳转微店操作按钮区（fixed底部） -->
+  <div class="bottom-bar">
+    <div class="b-price">
+      <div class="amt">最低优惠<span>3折起</span></div>
+      <div class="hint">合作场站专享 · 先买先享</div>
+    </div>
+    <button class="b-btn" onclick="goTo('transition')">立即购买</button>
+  </div>
+</div>
+
+<!-- ======================== 微店跳转说明页 ======================== -->
+<div class="page" id="page-transition">
+  <div class="page-header">
+    <span class="back" onclick="goTo('detail')">‹</span>
+    <h2>购买充电服务包</h2>
+  </div>
+
+  <div class="tp-wrap">
+    <div class="tp-card">
+      <div class="tp-icon">⚡</div>
+      <h3>即将前往购买<br>充电服务包</h3>
+      <div class="tp-desc">
+        您将跳转至路舶微店完成购买，平台完成配置后，您即可前往指定场站使用。
+      </div>
+      <button class="tp-primary" onclick="showModal()">去购买</button>
+      <div class="tp-secondary" onclick="goTo('detail')">返回查看详情</div>
+    </div>
+  </div>
+
+  <div style="height:20px;"></div>
+</div>
+
+<!-- ===== 购买弹窗 ===== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <h3>路舶微店</h3>
+    <div style="text-align:center;padding:20px 0;">
+      <div style="font-size:36px;font-weight:700;color:#3C7EFF;margin-bottom:6px;">最低优惠3折起</div>
+      <div style="font-size:13px;color:#86909C;">合作场站专享 · 先买先享</div>
+    </div>
+    <button class="modal-confirm" onclick="confirmOrder()">前往路舶微店购买</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // 页面切换
+  window.goTo = function(page) {
+    var pages = document.querySelectorAll('.page');
+    for (var i = 0; i < pages.length; i++) {
+      pages[i].classList.remove('active');
+    }
+    var map = { home: 'page-home', detail: 'page-detail', transition: 'page-transition' };
+    var target = document.getElementById(map[page]);
+    if (target) {
+      target.classList.add('active');
+      window.scrollTo(0, 0);
+    }
+  };
+
+  window.scrollToStations = function() {
+    var el = document.getElementById('stations-section');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  window.toggleRf = function() {
+    var c = document.getElementById('rfContent');
+    var t = document.querySelector('.rf-toggle');
+    if (!c || !t) return;
+    c.classList.toggle('open');
+    t.textContent = c.classList.contains('open') ? '▲ 收起详情' : '▼ 展开查看详情';
+  };
+
+  // 弹窗
+  window.showModal = function() {
+    var o = document.getElementById('modalOverlay');
+    if (o) o.classList.add('show');
+  };
+  window.hideModal = function() {
+    var o = document.getElementById('modalOverlay');
+    if (o) o.classList.remove('show');
+  };
+  (function() {
+    var overlay = document.getElementById('modalOverlay');
+    if (overlay) {
+      overlay.addEventListener('click', function(e) {
+        if (e.target === this) window.hideModal();
+      });
+    }
+  })();
+
+  window.confirmOrder = function() {
+    window.hideModal();
+    window.showToast('购买成功！额度将在30分钟内配置完成。');
+  };
+
+  window.showToast = function(msg) {
+    var t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 2500);
+  };
+</script>
+</body>
+</html>
